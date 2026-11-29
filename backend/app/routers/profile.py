@@ -1,22 +1,14 @@
-"""STUB for the Profile teammate. See README -> "Hand-off: Profile".
-Endpoints are registered so the frontend can already call them; they return 501 for now."""
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import update
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from ..database import get_db
 from ..deps import get_current_user
 from ..models import User
-from ..schemas import UserOut
-from ..database import get_db
-
-import json
+from ..schemas import PasswordRequest, UserOut
+from ..security import hash_password, verify_password
 
 router = APIRouter(prefix="/api/profile", tags=["profile"])
-
-
-def _todo():
-    raise HTTPException(501, "Profile endpoints not implemented yet")
-
 
 @router.get("", response_model=UserOut)
 def get_profile(user: User = Depends(get_current_user)):
@@ -33,12 +25,22 @@ def get_profile(user: User = Depends(get_current_user)):
 
 @router.patch("")
 def update_profile(updated: UserOut, orig: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    if (updated.full_name == orig.full_name):
-        return
+    if (
+        updated.id == orig.id
+        and updated.email == orig.email
+        and updated.full_name == orig.full_name
+        and updated.role == orig.role
+        and updated.mfa_enabled == orig.mfa_enabled
+    ):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "No changes made")
 
-    usr = db.get(User, orig.id)
-    if not usr:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    if (
+        updated.id != orig.id
+        or updated.email != orig.email
+        or updated.role != orig.role
+        or updated.mfa_enabled != orig.mfa_enabled
+    ):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Forbidden")
 
     db.execute(update(User).where(User.id == orig.id).values(full_name=updated.full_name))
     db.commit()
@@ -47,6 +49,15 @@ def update_profile(updated: UserOut, orig: User = Depends(get_current_user), db:
 
 
 @router.post("/change-password")
-def change_password(user: User = Depends(get_current_user)):
-    """TODO: verify current password, enforce policy, store new hash."""
-    _todo()
+def change_password(pr: PasswordRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not verify_password(pr.old_pass, user.password_hash):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Incorrect password")
+
+    if pr.new_pass == "": # change password requirements maybe?
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid password")
+
+    newhash = hash_password(pr.new_pass)
+    db.execute(update(User).where(User.id == user.id).values(password_hash=newhash))
+    db.commit()
+
+    return

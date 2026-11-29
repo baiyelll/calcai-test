@@ -35,6 +35,27 @@ export default function ProfilePage() {
 			.catch((e) => setError(e.message));
 	}
 
+	function change_password_handler(e) {
+		e.preventDefault();
+		const fd = new FormData(e.target);
+		/* the only field allowed to be changed atm is the name; other fields are dummy values */
+		const reqBodyObj = {
+			old_pass: fd.get("origpass"),
+			new_pass: fd.get("newpass"),
+		};
+
+		setError("");
+
+		if (fd.get("newpass") != fd.get("confpass")) {
+			setError("Passwords don't match!");
+			return;
+		}
+
+		api("/profile/change-password", {method: "POST", body: reqBodyObj})
+			.then(() => window.location.reload())
+			.catch((e) => setError(e.message));
+	}
+
 	return (
 		<Shell title="Profile">
 		{error && <p className="error">{error}</p>}
@@ -44,6 +65,14 @@ export default function ProfilePage() {
 				<dt>Email</dt><dd><input type="text" name="email" defaultValue={user.email} disabled /></dd>
 				<dt>Role</dt><dd>{user.role}</dd>
 				<dt><input type="submit" value="Update profile" /></dt>
+			</dl>
+		</form>
+		<form onSubmit={change_password_handler}>
+			<dl className="kv">
+				<dt>Original password</dt><dd><input type="password" name="origpass" /></dd>
+				<dt>New pasword</dt><dd><input type="password" name="newpass" /></dd>
+				<dt>Confirm password</dt><dd><input type="password" name="confpass" /></dd>
+				<dt><input type="submit" value="Change password" /></dt>
 			</dl>
 		</form>
 		</Shell>
