@@ -4,7 +4,8 @@ import { useAuth } from "./auth/AuthContext.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import StudentDashboard from "./pages/StudentDashboard.jsx";
 import TeacherDashboard from "./pages/TeacherDashboard.jsx";
-import { MfaPage, ProfilePage } from "./pages/Placeholder.jsx";
+import ProfilePage from "./pages/Profile.jsx";
+import { MfaPage } from "./pages/Placeholder.jsx";
 
 export default function App() {
   const { user } = useAuth();
