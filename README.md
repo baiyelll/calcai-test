@@ -17,7 +17,8 @@ MFA and Profile pages.
 | Seeded demo data (accounts + progress) | Done |
 | Backend tests (login, role separation, 401/403) | Done |
 | MFA | **Stub only** (teammate) |
-| Profile: personal info, password change, progress tracking | **Stub only** (teammate) |
+| Profile: personal info, password change | Done |
+| Progress tracking (charts) | **Stub only** |
 | Practice/tutor/quiz buttons on chapters | Placeholder (later modules) |
 
 ### Stack and why
@@ -92,7 +93,7 @@ calcai-auth/
 │   │       ├── student.py     # GET /api/student/progress   (student only)
 │   │       ├── teacher.py     # GET /api/teacher/students   (teacher only)
 │   │       ├── mfa.py         # STUB, returns 501
-│   │       └── profile.py     # STUB, returns 501
+│   │       └── profile.py     # GET /api/profile, PATCH /api/profile, PUT /zpi/profile/change-password
 │   └── tests/test_auth.py
 └── frontend/
     ├── package.json, vite.config.js, index.html
@@ -141,7 +142,7 @@ Suggestion: require MFA for teacher accounts, since they can see all student dat
 
 ## Hand-off: Profile + password change + progress (teammate 2)
 
-Route `/profile` (frontend) and `/api/profile/*` (backend) are stubs. One page for both roles, with role-specific sections.
+Route `/profile` (frontend) and `/api/profile/*`. One page for both roles, with role-specific sections.
 
 **Backend** (`routers/profile.py`, `schemas.py`)
 1. `GET /api/profile`: name, email, role, `mfa_enabled`.
@@ -149,9 +150,9 @@ Route `/profile` (frontend) and `/api/profile/*` (backend) are stubs. One page f
 3. `POST /api/profile/change-password`: require `current_password`, enforce a policy (e.g. ≥ 10 chars),
    store with `hash_password`. Optionally add a `token_version` column to `User` and put it in the JWT so old
    tokens stop working after a change.
-4. **Student:** progress tracking. `GET /api/student/progress` already returns per-chapter mastery; add a history table
+4. (Todo) **Student:** progress tracking. `GET /api/student/progress` already returns per-chapter mastery; add a history table
    (`user_id, chapter, mastery, recorded_at`) for charts over time, and let the adaptive quiz engine write to it.
-5. **Teacher:** class settings (e.g. course name) can be a small `Course` table; start simple.
+5. (Todo) **Teacher:** class settings (e.g. course name) can be a small `Course` table; start simple.
 
 **Frontend** (`pages/Placeholder.jsx` → new `pages/ProfilePage.jsx`)
 1. Student sections: personal info form, change-password form, progress panel (reuse `MasteryBar` and `CHAPTERS`).

@@ -40,3 +40,8 @@ class StudentSummary(BaseModel):
     email: str
     overall_mastery: float
     progress: list[ChapterProgressOut]
+
+
+class PasswordRequest(BaseModel):
+    old_pass: str
+    new_pass: str
